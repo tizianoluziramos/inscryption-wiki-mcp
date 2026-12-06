@@ -4,7 +4,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export class MediaWikiError extends Error {
   constructor(message, { status = null, code = null, cause = undefined } = {}) {
     super(message, { cause });
-    this.name = 'MediaWikiError';
+    this.name = "MediaWikiError";
     this.status = status;
     this.code = code;
   }
@@ -33,7 +33,8 @@ export class MediaWikiClient {
     clock = () => Date.now(),
   }) {
     const url = new URL(apiUrl);
-    if (url.protocol !== 'https:') throw new Error('MediaWiki API requires HTTPS');
+    if (url.protocol !== "https:")
+      throw new Error("MediaWiki API requires HTTPS");
     this.apiUrl = url.href;
     this.userAgent = userAgent;
     this.minDelayMs = minDelayMs;
@@ -45,11 +46,12 @@ export class MediaWikiClient {
   }
 
   async request(parameters) {
-    const action = parameters.action ?? 'query';
+    const action = parameters.action ?? "query";
     const url = new URL(this.apiUrl);
-    const query = { ...parameters, action, format: 'json', formatversion: '2' };
+    const query = { ...parameters, action, format: "json", formatversion: "2" };
     for (const [key, value] of Object.entries(query)) {
-      if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
+      if (value !== undefined && value !== null)
+        url.searchParams.set(key, String(value));
     }
     // Only one caller at a time: avoids server overload and makes Retry-After effective.
     const job = this.#queue.then(() => this.#perform(url));
@@ -68,60 +70,81 @@ export class MediaWikiClient {
       let response;
       try {
         response = await this.fetchImpl(url, {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Accept': 'application/json',
-            'User-Agent': this.userAgent,
+            Accept: "application/json",
+            "User-Agent": this.userAgent,
           },
           signal: controller.signal,
-          redirect: 'error',
+          redirect: "error",
         });
       } catch (cause) {
         if (attempt < this.maxRetries) {
           await this.wait(Math.min(30000, 1000 * 2 ** attempt));
           continue;
         }
-        throw new MediaWikiError('Could not reach MediaWiki API', { cause });
+        throw new MediaWikiError("Could not reach MediaWiki API", { cause });
       } finally {
         clearTimeout(timeout);
       }
 
       if (!response.ok) {
-        if (RETRYABLE_STATUSES.has(response.status) && attempt < this.maxRetries) {
-          const requested = retryAfterMs(response.headers.get('retry-after'));
+        if (
+          RETRYABLE_STATUSES.has(response.status) &&
+          attempt < this.maxRetries
+        ) {
+          const requested = retryAfterMs(response.headers.get("retry-after"));
           await this.wait(Math.min(120000, requested ?? 1000 * 2 ** attempt));
           continue;
         }
-        const message = response.status === 403 || response.status === 401
-          ? 'Access denied by Fandom; the server will not bypass access restrictions'
-          : `MediaWiki API returned HTTP ${response.status}`;
+        const message =
+          response.status === 403 || response.status === 401
+            ? "Access denied by Fandom; the server will not bypass access restrictions"
+            : `MediaWiki API returned HTTP ${response.status}`;
         throw new MediaWikiError(message, { status: response.status });
       }
 
-      const contentType = response.headers.get('content-type') ?? '';
-      if (!contentType.includes('json')) {
-        throw new MediaWikiError('The wiki returned non-JSON data (possibly a bot challenge)');
+      const contentType = response.headers.get("content-type") ?? "";
+      if (!contentType.includes("json")) {
+        throw new MediaWikiError(
+          "The wiki returned non-JSON data (possibly a bot challenge)",
+        );
       }
       let data;
       try {
         data = await response.json();
       } catch (cause) {
-        throw new MediaWikiError('Invalid JSON returned by MediaWiki API', { cause });
+        throw new MediaWikiError("Invalid JSON returned by MediaWiki API", {
+          cause,
+        });
       }
-      if (!data || typeof data !== 'object') {
-        throw new MediaWikiError('Unexpected MediaWiki API response');
+      if (!data || typeof data !== "object") {
+        throw new MediaWikiError("Unexpected MediaWiki API response");
       }
       if (data.error) {
-        const code = String(data.error.code ?? 'unknown');
-        if ((code === 'maxlag' || code === 'ratelimited') && attempt < this.maxRetries) {
+        const code = String(data.error.code ?? "unknown");
+        if (
+          (code === "maxlag" || code === "ratelimited") &&
+          attempt < this.maxRetries
+        ) {
           const delay = Number(data.error.lag);
-          await this.wait(Math.min(120000, Number.isFinite(delay) && delay > 0 ? delay * 1000 : 1000 * 2 ** attempt));
+          await this.wait(
+            Math.min(
+              120000,
+              Number.isFinite(delay) && delay > 0
+                ? delay * 1000
+                : 1000 * 2 ** attempt,
+            ),
+          );
           continue;
         }
-        throw new MediaWikiError(`MediaWiki API ${code}: ${data.error.info ?? 'Unknown API error'}`, { code });
+        throw new MediaWikiError(
+          `MediaWiki API ${code}: ${data.error.info ?? "Unknown API error"}`,
+          { code },
+        );
       }
       return data;
     }
-    throw new MediaWikiError('MediaWiki retry limit reached');
+    throw new MediaWikiError("MediaWiki retry limit reached");
   }
 }

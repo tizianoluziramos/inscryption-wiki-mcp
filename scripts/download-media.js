@@ -1,4 +1,4 @@
-import { initialize } from '../src/initialize.js';
+import { initialize } from "../src/initialize.js";
 
 try {
   const { media } = initialize();

@@ -1,8 +1,8 @@
-import { loadConfig } from './config.js';
-import { MediaWikiClient } from './api/mediawiki-client.js';
-import { WikiService } from './services/wiki-service.js';
-import { ExportService } from './services/export-service.js';
-import { MediaDownloadService } from './services/media-download-service.js';
+import { MediaWikiClient } from "./api/mediawiki-client.js";
+import { loadConfig } from "./config.js";
+import { ExportService } from "./services/export-service.js";
+import { MediaDownloadService } from "./services/media-download-service.js";
+import { WikiService } from "./services/wiki-service.js";
 
 export function initialize() {
   const config = loadConfig();

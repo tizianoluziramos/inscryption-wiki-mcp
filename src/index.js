@@ -1,6 +1,6 @@
-import { serveStdio } from '@modelcontextprotocol/server/stdio';
-import { createMcpServer } from './mcp/register-tools.js';
-import { initialize } from './initialize.js';
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { initialize } from "./initialize.js";
+import { createMcpServer } from "./mcp/register-tools.js";
 
 const { wiki, exporter, media } = initialize();
 

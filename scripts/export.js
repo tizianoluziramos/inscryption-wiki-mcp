@@ -1,17 +1,24 @@
-import { initialize } from '../src/initialize.js';
+import { initialize } from "../src/initialize.js";
 
 function flags(argv) {
-  const allowed = new Set(['--html', '--history', '--no-relations', '--no-files', '--no-categories', '--main-only']);
+  const allowed = new Set([
+    "--html",
+    "--history",
+    "--no-relations",
+    "--no-files",
+    "--no-categories",
+    "--main-only",
+  ]);
   for (const arg of argv) {
     if (!allowed.has(arg)) throw new Error(`Unknown flag: ${arg}`);
   }
   return {
-    includeHtml: argv.includes('--html'),
-    includeHistory: argv.includes('--history'),
-    includeRelations: !argv.includes('--no-relations'),
-    includeFiles: !argv.includes('--no-files'),
-    includeCategories: !argv.includes('--no-categories'),
-    namespace: argv.includes('--main-only') ? 0 : null,
+    includeHtml: argv.includes("--html"),
+    includeHistory: argv.includes("--history"),
+    includeRelations: !argv.includes("--no-relations"),
+    includeFiles: !argv.includes("--no-files"),
+    includeCategories: !argv.includes("--no-categories"),
+    namespace: argv.includes("--main-only") ? 0 : null,
   };
 }
 
